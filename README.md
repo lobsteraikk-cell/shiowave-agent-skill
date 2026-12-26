@@ -8,8 +8,8 @@ Shiowave aligns primary-source verbatim public statements, SEC EDGAR filings (`F
 
 | File | Description |
 | --- | --- |
-| [`SKILL.md`](./SKILL.md) | Agent-ready skill specification: read-only REST endpoints (`/api/v1/*`, `/llms.txt`), two-call lookup playbook, `L1`–`L3` wallet attribution tiers, `E1`–`E6` deterministic exclusion rules, and the tri-state hard gate (`Aligned` / `Apparent Divergence` / `Unknown`). |
-| [`precheck_sql.py`](./precheck_sql.py) | Standalone, zero-dependency Python 3 deterministic pre-check validator demonstrating Shiowave's six local ingestion gates before any write reaches production storage. |
+| [`SKILL.md`](./SKILL.md) | Agent-ready skill specification: read-only REST endpoints (`/api/v1/*`, `/llms.txt`, `/llms-full.txt`, `/openapi.json`), compact token-saving projection, pagination, Form 4 provenance fields, two-call lookup playbook, `L1`–`L3` wallet attribution tiers, `E1`–`E6` deterministic exclusion rules, and the tri-state hard gate (`Aligned` / `Apparent Divergence` / `Unknown`). |
+| [`precheck_sql.py`](./precheck_sql.py) | Standalone, zero-dependency Python 3 deterministic pre-check validator demonstrating Shiowave's six local ingestion gates (quote- and comment-aware SQL sanitizer, authorizer-sandboxed in-memory SQLite idempotency test, crypto namespace guard, verbatim quote schema check, word-boundary stance gate, and strict `US_MACRO` guard) before any write reaches production storage. |
 | [`LICENSE`](./LICENSE) | MIT License. |
 
 ## Core Design Principles
@@ -34,21 +34,23 @@ python3 precheck_sql.py path/to/batch.sql
 
 ### 2. Query the Read-Only Agent Endpoints
 
-See [`SKILL.md`](./SKILL.md) for the full parameter schema and anti-hallucination rules. Example calls (when the public proof terminal is live at `https://demo.shiowavelab.com`):
+See [`SKILL.md`](./SKILL.md) for the full parameter schema (covering 47 cataloged crypto entities, 50 tracked assets, 43 USD daily price series, `/llms-full.txt`, and `/openapi.json`) and anti-hallucination rules. Example calls against the live proof terminal (`https://demo.shiowavelab.com`):
 
 ```bash
-# Discover snapshot counts and endpoint parameters
+# Discover live snapshot counts, OpenAPI schema, and endpoint parameters
 curl -sS "https://demo.shiowavelab.com/health" | jq .
+curl -sS "https://demo.shiowavelab.com/llms-full.txt"
 
-# Inspect cross-ledger facts with primary statements and exclusion logs
-curl -sS "https://demo.shiowavelab.com/api/v1/facts?entity=coinbase&has_statement=true&limit=10" | jq .
+# Inspect cross-ledger facts with primary statements and exclusion logs (compact=true saves tokens)
+curl -sS "https://demo.shiowavelab.com/api/v1/facts?entity=coinbase&has_statement=true&compact=true&limit=10" | jq .
 
-# Inspect deterministic E1-E6 denoising counts and manual audit scorecard
+# Inspect deterministic E1-E6 denoising counts and manual audit scorecard (check audit_covers_current_snapshot)
 curl -sS "https://demo.shiowavelab.com/api/v1/quality" | jq .
 ```
 
 ## Links
 
 - Public site: https://shiowavelab.com
-- Proof terminal & agent endpoints: https://demo.shiowavelab.com (and `/llms.txt`, `/skill`)
+- Proof terminal & agent endpoints: https://demo.shiowavelab.com (`/skill`, `/llms.txt`, `/llms-full.txt`, `/openapi.json`, `/methodology`)
+- Public verification queue: https://github.com/lobsteraikk-cell/shiowave-agent-skill/issues
 - X: https://x.com/ShiowaveLab
