@@ -588,8 +588,9 @@ def run_self_test() -> int:
         (
             "gate2_check_constraint_violation",
             """
-            INSERT OR IGNORE INTO entities (id, slug) VALUES ('e1', 's1');
-            INSERT OR IGNORE INTO assets (id, symbol, name_en, asset_class) VALUES ('a1', 'COIN', 'Coinbase', 'invalid_class');
+            INSERT INTO entities (id, slug) VALUES ('e1', 's1') ON CONFLICT(id) DO NOTHING;
+            INSERT INTO assets (id, symbol, name_en, asset_class)
+              VALUES ('a1', 'COIN', 'Coinbase', 'invalid_class') ON CONFLICT(id) DO NOTHING;
             """,
             False,
             "Gate 2 FAIL",
